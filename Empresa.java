@@ -10,14 +10,15 @@ public class Empresa {
         EmpleadoManager empMan = new EmpleadoManager();
         
         int opcion =0;
-        while(opcion !=6){
+        while(opcion !=7){
         System.out.println("\n**** MENU PRINCIPAL ****");
         System.out.println("1- Agregar Empleados");
         System.out.println("2- Listar Empleados (NO DESPEDIDOS)");
         System.out.println("3- Agregar Venta a Empleado");
         System.out.println("4- Pagar Empleado");
         System.out.println("5- Despedir Empleado");
-        System.out.println("6- Salir");
+        System.out.println("6- Reporte de Empleado");
+        System.out.println("7- Salir");
         System.out.print("\n Escoja una opcion: ");
         
         opcion = lea.nextInt();
@@ -45,7 +46,7 @@ public class Empresa {
                 System.out.println("Codigo empleado: ");
                 int code = lea.nextInt();
                 
-                System.out.println("Mes (0-11): ");
+                System.out.println("Mes: ");
                 int mes = lea.nextInt();
                 
                 System.out.println("Monto venta: ");
@@ -69,7 +70,15 @@ public class Empresa {
                 break;
                 
             case 6:
+                System.out.println("Codigo empleado: ");
+                int codeR =lea.nextInt();
+                
+                empMan.printEmployee(codeR);
                 break;   
+                
+            case 7:
+                System.out.println("Saliendo del programa...");
+                break;
       
         }       
         }

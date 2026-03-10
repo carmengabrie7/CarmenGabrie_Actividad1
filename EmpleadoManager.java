@@ -160,7 +160,143 @@ public class EmpleadoManager {
         }
     }
     
+    private RandomAccessFile billsFilefor(int code) throws IOException{
+        String dirPadre = employeeFolder(code);
+        String dir = dirPadre + "/recibos.emp";
+        
+        RandomAccessFile recibos = new RandomAccessFile (dir, "rw");
+        return recibos;
+    }
+    
+    /*
+    Formato billsFilefor:
+    - Long FechaPago (8 bytes)
+    - double sueldoCalculado (8 bytes)
+    - double deduction (8 bytes)
+    - int year (4 bytes)
+    - int mes (4 bytes)
+    */
+    
     public void payEmployee(int code) throws IOException{
+        if (!isEmployeeActive(code)){
+            System.out.println("No se puedo pagar.");
+            return;
+        }
+        
+        Calendar fecha = Calendar.getInstance();
+        int year = fecha.get(Calendar.YEAR);
+        int month = fecha.get(Calendar.MONTH);
+        
+        RandomAccessFile sales = salesFileFor(code);
+        int pos = month*9;
+        sales.seek(pos);
+        
+        double ventas = sales.readDouble();
+        boolean pagado = sales.readBoolean();
+        
+        if (pagado){
+            System.out.println("No se pudo pagar.");
+            return;
+        }
+        
+        String name = " ";
+        double salary=0;
+        
+        remps.seek(0);
+        while (remps.getFilePointer()<remps.length()){
+            int cod = remps.readInt();
+            String nombre = remps.readUTF();
+            double sal = remps.readDouble();
+            remps.skipBytes(16);
+            
+            if (cod==code){
+               name = nombre;
+               salary = sal;
+               break;
+            } 
+        }
+        
+        double sueldo = salary + (ventas * 0.10);
+        double deduction = salary*0.035;
+        double total= salary - deduction;
+        
+        RandomAccessFile recibos = billsFilefor(code);
+        recibos.seek(recibos.length());
+        
+            recibos.writeLong(new Date().getTime());
+            recibos.writeDouble(sueldo);
+            recibos.writeDouble(deduction);
+            recibos.writeInt(year);
+            recibos.writeInt(month);
+            
+            sales.seek(pos + 8);
+            sales.writeBoolean(true);
+            
+            System.out.println("Empleado "+name+ " se le pago Lps. " + total);
+        }
+        
+        
+    private boolean isEmployeePayed(int code) throws IOException{
+        RandomAccessFile sales = salesFileFor(code);
+        int month = Calendar.getInstance().get(Calendar.MONTH);
+        int pos = month*9;
+        
+        sales.seek(pos);
+        sales.skipBytes(8);
+        boolean pagado = sales.readBoolean();
+        
+        return pagado;
+    }
+    
+    public void printEmployee(int code) throws IOException {
+        remps.seek(0);
+        while (remps.getFilePointer() < remps.length()){
+            int cod = remps.readInt();
+            String name = remps.readUTF();
+            double salary = remps.readDouble();
+            long fechaH = remps.readLong();
+            remps.skipBytes(8);
+            
+            if (cod == code){
+                System.out.println("Codigo: "+cod);
+                System.out.println("Nombre: "+name);
+                System.out.println("Salario: "+salary);
+                System.out.println("Fecha de contratacion: "+ new Date(fechaH));
+                
+                break;
+            }
+        }
+        
+        RandomAccessFile sales = salesFileFor(code);
+        
+        double total =0;
+        for (int mes=0; mes<12; mes++){
+            double ventas= sales.readDouble();
+            boolean pagado = sales.readBoolean();
+            
+            System.out.println("Mes " +(mes+1) + " : " +ventas);
+            total += ventas;
+        }
+        
+        System.out.println("Total de ventas del año: " +total);
+        
+        RandomAccessFile recibos = billsFilefor(code);
+        
+        int contador =0;
+        
+        while (recibos.getFilePointer()<recibos.length()){
+            recibos.skipBytes(32);
+            contador++;
+        }
+        System.out.println("Total de pagos realizados: "+contador);
+    }
+        
+        
+        
+        
+    }
+    
+    /* public void payEmployee(int code) throws IOException{
         if (isEmployeeActive(code)){
             RandomAccessFile sales = salesFileFor(code);
             double total=0;
@@ -182,6 +318,7 @@ public class EmpleadoManager {
         
         System.out.println("Total pagado: "+total);
     }
-        }
-    }
+        }*/
+    
+    
     
